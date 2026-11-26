@@ -1,6 +1,5 @@
 package Katedra.Server.config;
 
-import Katedra.Server.model.RolUsuario;
 import Katedra.Server.model.Usuario;
 import Katedra.Server.repository.UsuarioRepository;
 import Katedra.Server.service.JwtService;
@@ -78,8 +77,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (usuario.isPresent()
                     && jwtService.isTokenValid(jwt, userEmail)
                     && !issuedBeforePasswordReset(jwt, usuario.get())
-                    && (usuario.get().getRol() != RolUsuario.ROLE_ALUMNO
-                    || !sessionRevocationService.isRevoked(jwt))) {
+                    && !sessionRevocationService.isRevoked(jwt)) {
                 UserDetails userDetails = toUserDetails(usuario.get());
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                         userDetails,

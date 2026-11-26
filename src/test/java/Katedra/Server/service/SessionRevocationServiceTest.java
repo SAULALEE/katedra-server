@@ -111,20 +111,39 @@ class SessionRevocationServiceTest {
     }
 
     @Test
-    void shouldIgnoreExpiredInvalidAndNonStudentTokens() {
+    void shouldIgnoreExpiredAndInvalidTokens() {
         String expired = legacyToken(student.getEmail(), System.currentTimeMillis() - 1_000L);
         String invalidSignature = legacyTokenWithOtherKey(student.getEmail());
-        Usuario teacher = new Usuario("teacher@example.com", "hash", "Teacher", RolUsuario.ROLE_PROFESOR);
-        String teacherToken = jwtService.generateToken(teacher);
 
         service.revoke(expired);
         service.revoke(invalidSignature);
-        service.revoke(legacyTokenWithRole(student.getEmail(), RolUsuario.ROLE_PROFESOR.name()));
-        service.revoke(teacherToken);
 
         org.mockito.Mockito.verify(revocationRepository, org.mockito.Mockito.never())
                 .insertIfAbsent(anyString(), anyString(), anyString(), any(LocalDateTime.class),
                         any(LocalDateTime.class));
+    }
+
+    @Test
+    void shouldRevokeOnlyTheSpecifiedSessionForTeachersAndAdmins() {
+        Set<String> revokedHashes = ConcurrentHashMap.newKeySet();
+        given(revocationRepository.insertIfAbsent(anyString(), anyString(), anyString(),
+                any(LocalDateTime.class), any(LocalDateTime.class)))
+                .willAnswer(invocation -> revokedHashes.add(invocation.getArgument(2)) ? 1 : 0);
+        given(revocationRepository.existsBySessionKeyHashAndExpiresAtAfter(anyString(), any(LocalDateTime.class)))
+                .willAnswer(invocation -> revokedHashes.contains(invocation.getArgument(0)));
+
+        for (RolUsuario rol : new RolUsuario[]{RolUsuario.ROLE_PROFESOR, RolUsuario.ROLE_ADMIN}) {
+            Usuario user = new Usuario(rol.name() + "@example.com", "hash", "User", rol);
+            ReflectionTestUtils.setField(user, "id", rol.name() + "-id");
+            lenient().when(usuarioRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+            String first = jwtService.generateToken(user);
+            String second = jwtService.generateToken(user);
+
+            service.revoke(first);
+
+            assertThat(service.isRevoked(first)).as(rol.name()).isTrue();
+            assertThat(service.isRevoked(second)).as(rol.name()).isFalse();
+        }
     }
 
     @Test
@@ -169,16 +188,6 @@ class SessionRevocationServiceTest {
                 .claim("rol", RolUsuario.ROLE_ALUMNO.name())
                 .issuedAt(new Date())
                 .expiration(new Date(expiresAt))
-                .signWith(Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8)), Jwts.SIG.HS256)
-                .compact();
-    }
-
-    private String legacyTokenWithRole(String subject, String role) {
-        return Jwts.builder()
-                .subject(subject)
-                .claim("rol", role)
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 900_000L))
                 .signWith(Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8)), Jwts.SIG.HS256)
                 .compact();
     }

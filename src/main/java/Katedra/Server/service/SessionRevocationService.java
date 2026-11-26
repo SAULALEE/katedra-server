@@ -1,6 +1,5 @@
 package Katedra.Server.service;
 
-import Katedra.Server.model.RolUsuario;
 import Katedra.Server.model.Usuario;
 import Katedra.Server.repository.SessionRevocationRepository;
 import Katedra.Server.repository.UsuarioRepository;
@@ -20,7 +19,7 @@ import java.util.HexFormat;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Stores only student-session fingerprints, never the bearer JWT. */
+/** Stores only session fingerprints (SHA-256 of the jti), never the bearer JWT. Applies to every role. */
 @Service
 public class SessionRevocationService {
 
@@ -38,7 +37,7 @@ public class SessionRevocationService {
         this.revocationRepository = revocationRepository;
     }
 
-    /** Invalid or non-student tokens are ignored so the legacy public logout stays compatible. */
+    /** Invalid or expired tokens are ignored so the public, idempotent logout stays compatible. */
     @Transactional
     public void revoke(String rawToken) {
         if (rawToken == null || rawToken.isBlank()) {
@@ -47,16 +46,13 @@ public class SessionRevocationService {
 
         try {
             String email = jwtService.extractUsername(rawToken);
-            if (!RolUsuario.ROLE_ALUMNO.name().equals(jwtService.extractRole(rawToken))) {
-                return;
-            }
             Optional<Usuario> candidate = usuarioRepository.findByEmail(email);
             if (candidate.isEmpty()) {
                 return;
             }
 
-            Usuario student = candidate.get();
-            if (student.getRol() != RolUsuario.ROLE_ALUMNO || !jwtService.isTokenValid(rawToken, student)) {
+            Usuario user = candidate.get();
+            if (!jwtService.isTokenValid(rawToken, user)) {
                 return;
             }
 
@@ -70,7 +66,7 @@ public class SessionRevocationService {
 
             String sessionKeyHash = hashSessionIdentifier(rawToken);
             revocationRepository.insertIfAbsent(
-                    UUID.randomUUID().toString(), student.getId(), sessionKeyHash, expiresAt, now);
+                    UUID.randomUUID().toString(), user.getId(), sessionKeyHash, expiresAt, now);
         } catch (JwtException | IllegalArgumentException ignored) {
             // Do not disclose token parse details from the public, idempotent logout endpoint.
         }
