@@ -26,6 +26,7 @@ import java.util.Optional;
 import org.mockito.ArgumentCaptor;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.doThrow;
@@ -104,6 +105,34 @@ class AuthPasswordRecoveryControllerTest {
         ArgumentCaptor<URI> linkCaptor = ArgumentCaptor.forClass(URI.class);
         verify(linkDelivery).deliver(eq(email), linkCaptor.capture(), eq(expiresAt));
         assertThat(linkCaptor.getValue()).hasToString("http://localhost:5173/restablecer-contrasena?token=teacher-token");
+    }
+
+    @Test
+    void shouldLinkToTheStudentResetPageWhenRequestedFromTheStudentPortal() throws Exception {
+        String email = "teacher@example.com";
+        LocalDateTime expiresAt = LocalDateTime.of(2026, 11, 18, 22, 0);
+        given(passwordRecoveryService.generateToken(email))
+                .willReturn(Optional.of(new GeneratedPasswordRecoveryTokenDTO("portal-token", expiresAt, RolUsuario.ROLE_PROFESOR)));
+
+        mockMvc.perform(post("/auth/password/forgot")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"teacher@example.com\",\"portal\":\"alumnos\"}"))
+                .andExpect(status().isAccepted());
+
+        ArgumentCaptor<URI> linkCaptor = ArgumentCaptor.forClass(URI.class);
+        verify(linkDelivery).deliver(eq(email), linkCaptor.capture(), eq(expiresAt));
+        assertThat(linkCaptor.getValue())
+                .hasToString("http://localhost:5173/alumnos/restablecer-contrasena?token=portal-token");
+    }
+
+    @Test
+    void shouldRejectUnknownPortalValues() throws Exception {
+        mockMvc.perform(post("/auth/password/forgot")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"a@example.com\",\"portal\":\"https://evil.example\"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(passwordRecoveryService, never()).generateToken(anyString());
     }
 
     @Test

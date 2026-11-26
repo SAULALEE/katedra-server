@@ -37,6 +37,7 @@ public class AuthController {
     private final PasswordRecoveryLinkDelivery passwordRecoveryLinkDelivery;
     private final SessionRevocationService sessionRevocationService;
     private static final String TEACHER_RESET_PATH = "/restablecer-contrasena";
+    private static final String STUDENT_PORTAL = "alumnos";
     private static final String STUDENT_RESET_PATH = "/alumnos/restablecer-contrasena";
 
     private final String frontendBaseUrl;
@@ -91,7 +92,8 @@ public class AuthController {
             @Valid @RequestBody PasswordRecoveryRequestDTO request
     ) {
         passwordRecoveryService.generateToken(request.email()).ifPresent(generated -> {
-            String resetPath = generated.rol() == RolUsuario.ROLE_ALUMNO ? STUDENT_RESET_PATH : TEACHER_RESET_PATH;
+            boolean studentPortal = generated.rol() == RolUsuario.ROLE_ALUMNO || STUDENT_PORTAL.equals(request.portal());
+            String resetPath = studentPortal ? STUDENT_RESET_PATH : TEACHER_RESET_PATH;
             URI recoveryLink = UriComponentsBuilder.fromUriString(frontendBaseUrl)
                     .path(resetPath)
                     .queryParam("token", generated.token())
