@@ -1,7 +1,6 @@
 package Katedra.Server.service;
 
 import Katedra.Server.model.Usuario;
-import Katedra.Server.model.RolUsuario;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -37,11 +36,9 @@ public class JwtService {
 
     public String generateToken(Usuario usuario) {
         Map<String, Object> extraClaims = new HashMap<>();
-        if (usuario.getRol() == RolUsuario.ROLE_ALUMNO) {
-            byte[] sessionId = new byte[SESSION_ID_BYTES];
-            secureRandom.nextBytes(sessionId);
-            extraClaims.put("jti", Base64.getUrlEncoder().withoutPadding().encodeToString(sessionId));
-        }
+        byte[] sessionId = new byte[SESSION_ID_BYTES];
+        secureRandom.nextBytes(sessionId);
+        extraClaims.put("jti", Base64.getUrlEncoder().withoutPadding().encodeToString(sessionId));
         extraClaims.put("rol", usuario.getRol());
         extraClaims.put("nombre", usuario.getNombre());
         // Display only. Lets the OAuth callback, which builds the session purely from the
