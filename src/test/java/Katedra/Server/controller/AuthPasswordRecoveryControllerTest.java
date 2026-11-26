@@ -7,7 +7,7 @@ import Katedra.Server.repository.UsuarioRepository;
 import Katedra.Server.delivery.PasswordRecoveryLinkDelivery;
 import Katedra.Server.dto.GeneratedPasswordRecoveryTokenDTO;
 import Katedra.Server.service.PasswordRecoveryService;
-import Katedra.Server.student.service.StudentSessionRevocationService;
+import Katedra.Server.service.SessionRevocationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration;
@@ -58,7 +58,7 @@ class AuthPasswordRecoveryControllerTest {
     private PasswordRecoveryLinkDelivery linkDelivery;
 
     @MockitoBean
-    private StudentSessionRevocationService studentSessionRevocationService;
+    private SessionRevocationService sessionRevocationService;
 
     @MockitoBean
     private JwtService jwtService;
@@ -173,7 +173,7 @@ class AuthPasswordRecoveryControllerTest {
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/auth/logout"))
                 .andExpect(status().isNoContent());
 
-        verify(studentSessionRevocationService, never()).revoke(org.mockito.ArgumentMatchers.anyString());
+        verify(sessionRevocationService, never()).revoke(org.mockito.ArgumentMatchers.anyString());
     }
 
     @Test
@@ -184,6 +184,6 @@ class AuthPasswordRecoveryControllerTest {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNoContent());
 
-        verify(studentSessionRevocationService).revoke(token);
+        verify(sessionRevocationService).revoke(token);
     }
 }

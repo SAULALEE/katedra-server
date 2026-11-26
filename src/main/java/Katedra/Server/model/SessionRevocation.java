@@ -1,6 +1,5 @@
-package Katedra.Server.student.model;
+package Katedra.Server.model;
 
-import Katedra.Server.model.Usuario;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -13,8 +12,8 @@ import org.hibernate.annotations.UuidGenerator;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "student_session_revocation")
-public class StudentSessionRevocation {
+@Table(name = "session_revocation")
+public class SessionRevocation {
 
     @Id
     @UuidGenerator
@@ -34,10 +33,10 @@ public class StudentSessionRevocation {
     @Column(name = "revoked_at", nullable = false, updatable = false)
     private LocalDateTime revokedAt;
 
-    protected StudentSessionRevocation() {
+    protected SessionRevocation() {
     }
 
-    public StudentSessionRevocation(Usuario usuario, String sessionKeyHash, LocalDateTime expiresAt,
+    public SessionRevocation(Usuario usuario, String sessionKeyHash, LocalDateTime expiresAt,
                                     LocalDateTime revokedAt) {
         this.usuario = usuario;
         this.sessionKeyHash = sessionKeyHash;

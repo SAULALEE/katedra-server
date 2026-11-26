@@ -1,10 +1,9 @@
-package Katedra.Server.student.service;
+package Katedra.Server.service;
 
 import Katedra.Server.model.RolUsuario;
 import Katedra.Server.model.Usuario;
+import Katedra.Server.repository.SessionRevocationRepository;
 import Katedra.Server.repository.UsuarioRepository;
-import Katedra.Server.service.JwtService;
-import Katedra.Server.student.repository.StudentSessionRevocationRepository;
 import io.jsonwebtoken.JwtException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -23,16 +22,16 @@ import java.util.UUID;
 
 /** Stores only student-session fingerprints, never the bearer JWT. */
 @Service
-public class StudentSessionRevocationService {
+public class SessionRevocationService {
 
     private final JwtService jwtService;
     private final UsuarioRepository usuarioRepository;
-    private final StudentSessionRevocationRepository revocationRepository;
+    private final SessionRevocationRepository revocationRepository;
 
-    public StudentSessionRevocationService(
+    public SessionRevocationService(
             JwtService jwtService,
             UsuarioRepository usuarioRepository,
-            StudentSessionRevocationRepository revocationRepository
+            SessionRevocationRepository revocationRepository
     ) {
         this.jwtService = jwtService;
         this.usuarioRepository = usuarioRepository;

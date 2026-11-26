@@ -1,10 +1,9 @@
-package Katedra.Server.student.repository;
+package Katedra.Server.repository;
 
 import Katedra.Server.model.RolUsuario;
 import Katedra.Server.model.Usuario;
-import Katedra.Server.repository.UsuarioRepository;
 import Katedra.Server.service.JwtService;
-import Katedra.Server.student.service.StudentSessionRevocationService;
+import Katedra.Server.service.SessionRevocationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -32,17 +31,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 })
 @ActiveProfiles("postgresql")
 @Testcontainers(disabledWithoutDocker = true)
-class StudentSessionRevocationRepositoryTest {
+class SessionRevocationRepositoryTest {
 
     @Container
     @ServiceConnection
     static final PostgreSQLContainer POSTGRESQL = new PostgreSQLContainer("postgres:17-alpine");
 
     @Autowired
-    private StudentSessionRevocationService revocationService;
+    private SessionRevocationService revocationService;
 
     @Autowired
-    private StudentSessionRevocationRepository revocationRepository;
+    private SessionRevocationRepository revocationRepository;
 
     @Autowired
     private UsuarioRepository usuarioRepository;

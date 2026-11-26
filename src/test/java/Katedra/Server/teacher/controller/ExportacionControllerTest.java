@@ -45,7 +45,7 @@ class ExportacionControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private Katedra.Server.student.service.StudentSessionRevocationService studentSessionRevocationService;
+    private Katedra.Server.service.SessionRevocationService sessionRevocationService;
 
     @MockitoBean
     private ExportacionMaterialService exportacionMaterialService;

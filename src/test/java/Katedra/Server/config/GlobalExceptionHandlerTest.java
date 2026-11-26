@@ -35,7 +35,7 @@ class GlobalExceptionHandlerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private Katedra.Server.student.service.StudentSessionRevocationService studentSessionRevocationService;
+    private Katedra.Server.service.SessionRevocationService sessionRevocationService;
 
     @MockitoBean
     private UsuarioService usuarioService;

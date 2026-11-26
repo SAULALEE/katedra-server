@@ -9,7 +9,7 @@ import Katedra.Server.dto.PasswordRecoveryRequestDTO;
 import Katedra.Server.dto.PasswordResetRequestDTO;
 import Katedra.Server.service.AuthService;
 import Katedra.Server.delivery.PasswordRecoveryLinkDelivery;
-import Katedra.Server.student.service.StudentSessionRevocationService;
+import Katedra.Server.service.SessionRevocationService;
 import Katedra.Server.service.PasswordRecoveryService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
@@ -35,7 +35,7 @@ public class AuthController {
     private final AuthService authService;
     private final PasswordRecoveryService passwordRecoveryService;
     private final PasswordRecoveryLinkDelivery passwordRecoveryLinkDelivery;
-    private final StudentSessionRevocationService studentSessionRevocationService;
+    private final SessionRevocationService sessionRevocationService;
     private static final String TEACHER_RESET_PATH = "/restablecer-contrasena";
     private static final String STUDENT_RESET_PATH = "/alumnos/restablecer-contrasena";
 
@@ -46,7 +46,7 @@ public class AuthController {
             AuthService authService,
             PasswordRecoveryService passwordRecoveryService,
             PasswordRecoveryLinkDelivery passwordRecoveryLinkDelivery,
-            StudentSessionRevocationService studentSessionRevocationService,
+            SessionRevocationService sessionRevocationService,
             @Value("${app.frontend.base-url:http://localhost:5173}")
             String frontendBaseUrl,
             Validator validator
@@ -54,7 +54,7 @@ public class AuthController {
         this.authService = authService;
         this.passwordRecoveryService = passwordRecoveryService;
         this.passwordRecoveryLinkDelivery = passwordRecoveryLinkDelivery;
-        this.studentSessionRevocationService = studentSessionRevocationService;
+        this.sessionRevocationService = sessionRevocationService;
         this.frontendBaseUrl = frontendBaseUrl;
         this.validator = validator;
     }
@@ -134,7 +134,7 @@ public class AuthController {
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorizationHeader
     ) {
         if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
-            studentSessionRevocationService.revoke(authorizationHeader.substring(7));
+            sessionRevocationService.revoke(authorizationHeader.substring(7));
         }
         return ResponseEntity.noContent().build();
     }

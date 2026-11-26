@@ -1,10 +1,9 @@
-package Katedra.Server.student.service;
+package Katedra.Server.service;
 
 import Katedra.Server.model.RolUsuario;
 import Katedra.Server.model.Usuario;
 import Katedra.Server.repository.UsuarioRepository;
-import Katedra.Server.service.JwtService;
-import Katedra.Server.student.repository.StudentSessionRevocationRepository;
+import Katedra.Server.repository.SessionRevocationRepository;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,7 +34,7 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
-class StudentSessionRevocationServiceTest {
+class SessionRevocationServiceTest {
 
     private static final String SECRET = "dummysecretforlocaltestingonlypleasedonotuse1234";
 
@@ -43,10 +42,10 @@ class StudentSessionRevocationServiceTest {
     private UsuarioRepository usuarioRepository;
 
     @Mock
-    private StudentSessionRevocationRepository revocationRepository;
+    private SessionRevocationRepository revocationRepository;
 
     private JwtService jwtService;
-    private StudentSessionRevocationService service;
+    private SessionRevocationService service;
     private Usuario student;
 
     @BeforeEach
@@ -54,7 +53,7 @@ class StudentSessionRevocationServiceTest {
         jwtService = new JwtService();
         ReflectionTestUtils.setField(jwtService, "secretKey", SECRET);
         ReflectionTestUtils.setField(jwtService, "jwtExpiration", 900_000L);
-        service = new StudentSessionRevocationService(jwtService, usuarioRepository, revocationRepository);
+        service = new SessionRevocationService(jwtService, usuarioRepository, revocationRepository);
         student = new Usuario("student@example.com", "hash", "Student", RolUsuario.ROLE_ALUMNO);
         ReflectionTestUtils.setField(student, "id", "student-id");
         lenient().when(usuarioRepository.findByEmail(student.getEmail())).thenReturn(Optional.of(student));

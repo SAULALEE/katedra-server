@@ -1,0 +1,5 @@
+ALTER TABLE student_session_revocation RENAME TO session_revocation;
+ALTER TABLE session_revocation RENAME CONSTRAINT pk_student_session_revocation TO pk_session_revocation;
+ALTER TABLE session_revocation RENAME CONSTRAINT fk_student_session_revocation_usuario TO fk_session_revocation_usuario;
+ALTER TABLE session_revocation RENAME CONSTRAINT uq_student_session_revocation_hash TO uq_session_revocation_hash;
+ALTER INDEX idx_student_session_revocation_expires_at RENAME TO idx_session_revocation_expires_at;

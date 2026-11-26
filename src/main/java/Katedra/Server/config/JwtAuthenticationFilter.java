@@ -1,10 +1,10 @@
 package Katedra.Server.config;
 
+import Katedra.Server.model.RolUsuario;
 import Katedra.Server.model.Usuario;
 import Katedra.Server.repository.UsuarioRepository;
 import Katedra.Server.service.JwtService;
-import Katedra.Server.model.RolUsuario;
-import Katedra.Server.student.service.StudentSessionRevocationService;
+import Katedra.Server.service.SessionRevocationService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,17 +32,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UsuarioRepository usuarioRepository;
-    private final StudentSessionRevocationService studentSessionRevocationService;
+    private final SessionRevocationService sessionRevocationService;
     private final SecurityContextRepository securityContextRepository = new RequestAttributeSecurityContextRepository();
 
     public JwtAuthenticationFilter(
             JwtService jwtService,
             UsuarioRepository usuarioRepository,
-            StudentSessionRevocationService studentSessionRevocationService
+            SessionRevocationService sessionRevocationService
     ) {
         this.jwtService = jwtService;
         this.usuarioRepository = usuarioRepository;
-        this.studentSessionRevocationService = studentSessionRevocationService;
+        this.sessionRevocationService = sessionRevocationService;
     }
 
     @Override
@@ -79,7 +79,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     && jwtService.isTokenValid(jwt, userEmail)
                     && !issuedBeforePasswordReset(jwt, usuario.get())
                     && (usuario.get().getRol() != RolUsuario.ROLE_ALUMNO
-                    || !studentSessionRevocationService.isRevoked(jwt))) {
+                    || !sessionRevocationService.isRevoked(jwt))) {
                 UserDetails userDetails = toUserDetails(usuario.get());
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                         userDetails,

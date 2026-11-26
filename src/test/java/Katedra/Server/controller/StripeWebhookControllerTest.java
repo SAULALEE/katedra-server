@@ -38,7 +38,7 @@ class StripeWebhookControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private Katedra.Server.student.service.StudentSessionRevocationService studentSessionRevocationService;
+    private Katedra.Server.service.SessionRevocationService sessionRevocationService;
 
     @MockitoBean
     private SuscripcionService suscripcionService;

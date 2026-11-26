@@ -4,7 +4,7 @@ import Katedra.Server.model.RolUsuario;
 import Katedra.Server.model.Usuario;
 import Katedra.Server.repository.UsuarioRepository;
 import Katedra.Server.service.JwtService;
-import Katedra.Server.student.repository.StudentSessionRevocationRepository;
+import Katedra.Server.repository.SessionRevocationRepository;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.Test;
@@ -36,7 +36,7 @@ class StudentSecurityTest {
     private UsuarioRepository usuarioRepository;
 
     @MockitoBean
-    private StudentSessionRevocationRepository studentSessionRevocationRepository;
+    private SessionRevocationRepository sessionRevocationRepository;
 
     @Autowired
     private JwtService jwtService;
@@ -90,7 +90,7 @@ class StudentSecurityTest {
         ReflectionTestUtils.setField(student, "id", "student-id");
         given(usuarioRepository.findByEmail(student.getEmail())).willReturn(Optional.of(student));
         String token = jwtService.generateToken(student);
-        given(studentSessionRevocationRepository.existsBySessionKeyHashAndExpiresAtAfter(
+        given(sessionRevocationRepository.existsBySessionKeyHashAndExpiresAtAfter(
                 org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.any()))
                 .willReturn(true);
 
