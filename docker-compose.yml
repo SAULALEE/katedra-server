@@ -61,6 +61,14 @@ services:
       MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET-}
       FRONTEND_OAUTH_SUCCESS_URL: ${FRONTEND_OAUTH_SUCCESS_URL-}
       FRONTEND_OAUTH_ERROR_URL: ${FRONTEND_OAUTH_ERROR_URL-}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:5173}
+      PASSWORD_RECOVERY_EMAIL_ENABLED: ${PASSWORD_RECOVERY_EMAIL_ENABLED:-false}
+      SMTP_HOST: ${SMTP_HOST-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD-}
+      SMTP_FROM: ${SMTP_FROM-}
+      SMTP_AUTH: ${SMTP_AUTH:-false}
 
       # Optional for the app as a whole (unset means billing is inert and every
       # account stays on Free), but GET /suscripciones/planes calls Stripe
